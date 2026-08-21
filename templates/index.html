@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSN Generator — Professional Suite</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body class="sidebar-open">
+    <!-- ═══ NAVBAR ═══ -->
+    <nav class="navbar">
+        <div class="nav-content">
+            <button class="hamburger-btn" id="hamburgerBtn" title="Toggle menu">☰</button>
+            <div class="nav-brand">
+                <span class="brand-icon">🔢</span>
+                <span class="brand-text">SSN Generator</span>
+                <span class="brand-badge">v2.0</span>
+            </div>
+            <div class="nav-controls">
+                <div class="connection-status" id="connectionStatus">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Connected</span>
+                </div>
+                <button class="theme-toggle" id="themeToggle" title="Toggle theme">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══ MAIN CONTENT ═══ -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Header -->
+            <header class="page-header">
+                <h1>Social Security Number Generator</h1>
+                <p class="subtitle">Genera SSNs válidos según las reglas oficiales del <strong>Social Security Administration</strong></p>
+                <div class="stats-banner" id="statsBanner">
+                    <div class="stat-item">
+                        <span class="stat-value" id="statHistorical">0</span>
+                        <span class="stat-label">SSNs Históricos</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="statRandomized">0</span>
+                        <span class="stat-label">SSNs Randomizados</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="statStates">0</span>
+                        <span class="stat-label">Estados</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="statSession">0</span>
+                        <span class="stat-label">Generados (Sesión)</span>
+                    </div>
+                </div>
+            </header>
+
+                        <!-- ═══ SIDEBAR ═══ -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <span class="sidebar-title">Navigation</span>
+                    <button class="sidebar-close" id="sidebarClose">✕</button>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Generators</div>
+                    <button class="sidebar-btn active" data-tab="ssn">🎲 SSNs</button>
+                    <button class="sidebar-btn" data-tab="identity">👤 Identidades</button>
+                    <button class="sidebar-btn" data-tab="survey">🛡️ Survey-Proof</button>
+                    <button class="sidebar-btn" data-tab="cc">💳 CC Generator</button>
+                    <button class="sidebar-btn" data-tab="bank">🏦 Bank Accounts</button>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Enrichment</div>
+                    <button class="sidebar-btn" data-tab="enrich">📊 Enrichment</button>
+                    <button class="sidebar-btn" data-tab="profile">🏆 Full Profile</button>
+                    <button class="sidebar-btn" data-tab="master">🚀 Master</button>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Maps & Analysis</div>
+                    <button class="sidebar-btn" data-tab="usmap">🗺️ US Map</button>
+                    <button class="sidebar-btn" data-tab="livemap">🗺️ Live Map</button>
+                    <button class="sidebar-btn" data-tab="analyzer">🧬 Pattern Analyzer</button>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">AI</div>
+                    <button class="sidebar-btn" data-tab="chat">💬 AI Chat</button>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">🔮 Oracle</div>
+                    <button class="sidebar-btn" data-tab="oracle">🔮 Identity Oracle</button>
+                </div>
+            </aside>
+            <div class="sidebar-overlay" id="sidebarOverlay"></div>
+<!-- ═══ GENERATE SSNs PANEL ═══ -->
+            <section class="panel panel-primary tab-panel active" id="panelSsn">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🎲</span>
+                        <h2>Generate SSNs</h2>
+                    </div>
+                    <span class="panel-badge">SSA Compliant</span>
+                </div>
+                <div class="panel-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="countInput">Cantidad</label>
+                            <div class="input-with-range">
+                                <input type="range" id="countRange" min="1" max="100" value="5" class="range-input" aria-label="Cantidad de SSNs">
+                                <input type="number" id="countInput" value="5" min="1" max="1000" class="form-input small-input">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="modeSelect">Modo</label>
+                            <select id="modeSelect" class="form-select">
+                                <option value="randomized">Randomized (post-2011)</option>
+                                <option value="strict">Strict (pre-2011)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="stateSelectSsn">Estado (opcional)</label>
+                            <select id="stateSelectSsn" class="form-select">
+                                <option value="">— Todos los estados —</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="dobCheck">
+                                <span class="checkbox-custom"></span>
+                                Incluir fecha de nacimiento
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary btn-large" id="generateBtn">
+                            <span class="btn-icon">⚡</span>
+                            Generar SSNs
+                        </button>
+                        <button class="btn btn-secondary" id="clearBtn">
+                            <span class="btn-icon">🗑️</span>
+                            Limpiar
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ GENERATE IDENTITIES PANEL ═══ -->
+            <section class="panel panel-primary tab-panel" id="panelIdentity">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">👤</span>
+                        <h2>Generate Identities</h2>
+                    </div>
+                    <span class="panel-badge">Full Profile</span>
+                </div>
+                <div class="panel-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="identityCount">Cantidad</label>
+                            <div class="input-with-range">
+                                <input type="range" id="identityCountRange" min="1" max="30" value="3" class="range-input" aria-label="Cantidad de identidades">
+                                <input type="number" id="identityCount" value="3" min="1" max="50" class="form-input small-input">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="stateSelectIdentity">Estado (opcional)</label>
+                            <select id="stateSelectIdentity" class="form-select">
+                                <option value="">— Aleatorio —</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ageMinInput">Edad mín</label>
+                            <input type="number" id="ageMinInput" value="18" min="1" max="120" class="form-input small-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="ageMaxInput">Edad máx</label>
+                            <input type="number" id="ageMaxInput" value="65" min="1" max="120" class="form-input small-input">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary btn-large" id="generateIdentityBtn">
+                            <span class="btn-icon">👤</span>
+                            Generar Identidades
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ CC GENERATOR PANEL ═══ -->
+            <section class="panel panel-primary tab-panel" id="panelCc">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">💳</span>
+                        <h2>Credit Card Generator</h2>
+                    </div>
+                    <span class="panel-badge">Luhn Valid</span>
+                </div>
+                <div class="panel-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="ccCount">Cantidad</label>
+                            <div class="input-with-range">
+                                <input type="range" id="ccCountRange" min="1" max="30" value="5" class="range-input" aria-label="Cantidad de tarjetas">
+                                <input type="number" id="ccCount" value="5" min="1" max="50" class="form-input small-input">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="ccIssuer">Emisor</label>
+                            <select id="ccIssuer" class="form-select">
+                                <option value="">— Aleatorio —</option>
+                                <option value="visa">Visa</option>
+                                <option value="mastercard">Mastercard</option>
+                                <option value="amex">American Express</option>
+                                <option value="discover">Discover</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ccBank">Banco</label>
+                            <select id="ccBank" class="form-select">
+                                <option value="">— Aleatorio —</option>
+                                <option value="chase">Chase</option>
+                                <option value="bofa">Bank of America</option>
+                                <option value="wells_fargo">Wells Fargo</option>
+                                <option value="citi">Citibank</option>
+                                <option value="us_bank">U.S. Bank</option>
+                                <option value="td_bank">TD Bank</option>
+                                <option value="capital_one">Capital One</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary btn-large" id="generateCcBtn">
+                            <span class="btn-icon">💳</span>
+                            Generar Tarjetas
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ US MAP PANEL ═══ -->
+            <section class="panel panel-primary tab-panel" id="panelUsmap">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🗺️</span>
+                        <h2>Interactive US Map — Click to Select State</h2>
+                    </div>
+                    <span class="panel-badge" id="selectedStateBadge">No state selected</span>
+                </div>
+                <div class="panel-body">
+                    <div class="us-map-container">
+                        <div class="us-map-wrapper" id="usMapWrapper">
+                            <svg id="usMapSvg" xmlns="http://www.w3.org/2000/svg" class="us-map-svg"></svg>
+                        </div>
+                        <div class="us-map-legend">
+                            <div class="legend-title">Regions</div>
+                            <div class="legend-item" data-region="West"><span class="legend-dot" style="background:hsl(200,50%,50%)"></span>West</div>
+                            <div class="legend-item" data-region="Mountain"><span class="legend-dot" style="background:hsl(160,40%,45%)"></span>Mountain</div>
+                            <div class="legend-item" data-region="Midwest"><span class="legend-dot" style="background:hsl(45,50%,50%)"></span>Midwest</div>
+                            <div class="legend-item" data-region="South"><span class="legend-dot" style="background:hsl(350,45%,50%)"></span>South</div>
+                            <div class="legend-item" data-region="Northeast"><span class="legend-dot" style="background:hsl(270,40%,50%)"></span>Northeast</div>
+                            <div class="legend-item" data-region="Territories"><span class="legend-dot" style="background:hsl(30,45%,50%)"></span>Territories</div>
+                            <div class="legend-divider"></div>
+                            <div class="legend-item" data-region="filter">
+                                <label for="subRegionSelect" style="font-size:11px;color:var(--text-muted);">Sub-Region Filter:</label>
+                                <select id="subRegionSelect" class="form-select" style="font-size:11px;padding:4px 8px;">
+                                    <option value="">— All —</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="form-grid" style="margin-top:16px;">
+                        <div class="form-group">
+                            <label for="mapStateSelect">Select state/territory</label>
+                            <select id="mapStateSelect" class="form-select">
+                                <option value="">— Select —</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="color:var(--text-muted)">&nbsp;</label>
+                            <div class="form-actions" style="flex-wrap:wrap;">
+                                <button class="btn btn-primary" id="generateFromMapBtn">
+                                    <span class="btn-icon">⚡</span>
+                                    Generate SSN
+                                </button>
+                                <button class="btn btn-primary" id="enrichFromMapBtn" style="background:var(--gradient-primary);">
+                                    <span class="btn-icon">📊</span>
+                                    Full Profile
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Territory Info -->
+                    <div class="territory-info" id="territoryInfo" style="display:none;margin-top:12px;">
+                        <div class="territory-info-card" id="territoryInfoContent"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ PATTERN ANALYZER PANEL ═══ -->
+            <section class="panel panel-primary tab-panel" id="panelAnalyzer">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🧬</span>
+                        <h2>Pattern Analyzer — Profile DNA</h2>
+                    </div>
+                    <span class="panel-badge">RealMatch Tech</span>
+                </div>
+                <div class="panel-body">
+                    <p style="color:var(--text-muted);font-size:13px;margin-bottom:16px;">
+                        Analiza SSNs contra patrones demográficos reales del Census Bureau. 
+                        Encuentra el match más cercano para cualquier nombre, edad o estado.
+                    </p>
+                    <div class="pattern-tabs">
+                        <button class="pattern-tab active" data-pattern="analyze-ssn">🔍 Analyze SSN</button>
+                        <button class="pattern-tab" data-pattern="demographic">📊 Demographic Match</button>
+                        <button class="pattern-tab" data-pattern="suggest">💡 Suggest for Name</button>
+                    </div>
+                    
+                    <!-- Analyze SSN -->
+                    <div class="pattern-content active" id="patternAnalyzeSsn">
+                        <div class="form-group" style="margin:12px 0;">
+                            <label for="patternSsnInput">Enter an SSN to analyze</label>
+                            <input type="text" id="patternSsnInput" placeholder="XXX-XX-XXXX or XXXXXXXXX" class="form-input mono-input" maxlength="11">
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn-primary" id="patternSsnBtn">Analyze SSN</button>
+                        </div>
+                        <div id="patternSsnResult" class="pattern-result"></div>
+                    </div>
+                    
+                    <!-- Demographic Match -->
+                    <div class="pattern-content" id="patternDemographic">
+                        <div class="form-grid" style="margin:12px 0;">
+                            <div class="form-group">
+                                <label for="patternAgeInput">Age</label>
+                                <input type="number" id="patternAgeInput" value="35" min="1" max="120" class="form-input small-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="patternStateInput">State (optional)</label>
+                                <input type="text" id="patternStateInput" placeholder="e.g., CA" class="form-input" maxlength="2">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn-primary" id="patternDemoBtn">Find Match</button>
+                        </div>
+                        <div id="patternDemoResult" class="pattern-result"></div>
+                    </div>
+                    
+                    <!-- Suggest for Name -->
+                    <div class="pattern-content" id="patternSuggest">
+                        <div class="form-grid" style="margin:12px 0;">
+                            <div class="form-group">
+                                <label for="patternNameInput">Last Name</label>
+                                <input type="text" id="patternNameInput" placeholder="e.g., Smith" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="patternNameState">State (optional)</label>
+                                <input type="text" id="patternNameState" placeholder="e.g., TX" class="form-input" maxlength="2">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn-primary" id="patternNameBtn">Suggest SSNs</button>
+                        </div>
+                        <div id="patternNameResult" class="pattern-result"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ FULL PROFILE PANEL ═══ -->
+            <section class="panel panel-primary tab-panel" id="panelProfile">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🏆</span>
+                        <h2>Full Profile Generator</h2>
+                    </div>
+                    <span class="panel-badge">Master Integration</span>
+                </div>
+                <div class="panel-body">
+                    <p style="color:var(--text-muted);font-size:13px;margin-bottom:16px;">
+                        Perfil COMPLETO integrando todos los motores: SSN + CC + Bank + Enrichment + Pattern Analysis.
+                        Un solo clic genera una identidad completa con todos los datos coherentes.
+                    </p>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="profileCount">Cantidad</label>
+                            <div class="input-with-range">
+                                <input type="range" id="profileCountRange" min="1" max="10" value="1" class="range-input" aria-label="Cantidad de perfiles">
+                                <input type="number" id="profileCount" value="1" min="1" max="10" class="form-input small-input">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="stateSelectProfile">Estado (opcional)</label>
+                            <select id="stateSelectProfile" class="form-select">
+                                <option value="">— Aleatorio —</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="profileAgeMin">Edad mín</label>
+                            <input type="number" id="profileAgeMin" value="25" min="1" max="120" class="form-input small-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="profileAgeMax">Edad máx</label>
+                            <input type="number" id="profileAgeMax" value="55" min="1" max="120" class="form-input small-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="profileCcCheck" checked>
+                                <span class="checkbox-custom"></span>
+                                Include CC
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="profileBankCheck" checked>
+                                <span class="checkbox-custom"></span>
+                                Include Bank
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary btn-large" id="generateProfileBtn">
+                            <span class="btn-icon">🏆</span>
+                            Generar Perfil Completo
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ FULL PROFILE RESULTS ═══ -->
+            <section class="panel" id="profileResultsPanel" style="display:none;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🏆</span>
+                        <h2>Full Profiles Generated</h2>
+                    </div>
+                    <span class="result-count" id="profileResultCount">0 perfiles</span>
+                </div>
+                <div class="panel-body">
+                    <div class="table-wrapper">
+                        <table class="results-table" id="profileResultsTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Age</th>
+                                    <th>SSN</th>
+                                    <th>Occupation</th>
+                                    <th>Income</th>
+                                    <th>Credit</th>
+                                    <th>Quality</th>
+                                    <th>State</th>
+                                </tr>
+                            </thead>
+                            <tbody id="profileResultsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="panel-body" id="profileDetailPanel" style="border-top:1px solid var(--border-color);padding-top:16px;display:none;">
+                    <h3 style="font-size:14px;font-weight:600;color:var(--accent-gold);margin-bottom:12px;">🔍 Perfil Completo</h3>
+                    <div id="profileDetailContent"></div>
+                </div>
+            </section>
+
+            <!-- ═══ ENRICHMENT PANEL ═══ -->
+            <section class="panel panel-primary tab-panel" id="panelEnrich">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">📊</span>
+                        <h2>Identity Enrichment Engine</h2>
+                    </div>
+                    <span class="panel-badge">Full Profile</span>
+                </div>
+                <div class="panel-body">
+                    <p style="color:var(--text-muted);font-size:13px;margin-bottom:16px;">
+                        Perfiles completos con datos coherentes: Edad → Educación → Ocupación → Ingresos → 
+                        Credit Score → Vivienda → Vehículo. Todo conectado por estado e industria.
+                    </p>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="enrichCount">Cantidad</label>
+                            <div class="input-with-range">
+                                <input type="range" id="enrichCountRange" min="1" max="20" value="3" class="range-input" aria-label="Cantidad de perfiles enriquecidos">
+                                <input type="number" id="enrichCount" value="3" min="1" max="50" class="form-input small-input">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="stateSelectEnrich">Estado (opcional)</label>
+                            <select id="stateSelectEnrich" class="form-select">
+                                <option value="">— Aleatorio —</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="enrichAgeMin">Edad mín</label>
+                            <input type="number" id="enrichAgeMin" value="18" min="1" max="120" class="form-input small-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="enrichAgeMax">Edad máx</label>
+                            <input type="number" id="enrichAgeMax" value="65" min="1" max="120" class="form-input small-input">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary btn-large" id="generateEnrichBtn">
+                            <span class="btn-icon">📊</span>
+                            Generar Perfiles Enriquecidos
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ BANK ACCOUNTS PANEL ═══ -->
+            <section class="panel panel-primary tab-panel" id="panelBank">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🏦</span>
+                        <h2>Bank Account Generator</h2>
+                    </div>
+                    <span class="panel-badge">ABA Valid</span>
+                </div>
+                <div class="panel-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="bankCount">Cantidad</label>
+                            <div class="input-with-range">
+                                <input type="range" id="bankCountRange" min="1" max="30" value="5" class="range-input" aria-label="Cantidad de cuentas bancarias">
+                                <input type="number" id="bankCount" value="5" min="1" max="50" class="form-input small-input">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="bankSelect">Banco</label>
+                            <select id="bankSelect" class="form-select">
+                                <option value="">— Aleatorio —</option>
+                                <option value="chase">Chase</option>
+                                <option value="bofa">Bank of America</option>
+                                <option value="wells_fargo">Wells Fargo</option>
+                                <option value="citi">Citibank</option>
+                                <option value="us_bank">U.S. Bank</option>
+                                <option value="td_bank">TD Bank</option>
+                                <option value="capital_one">Capital One</option>
+                                <option value="pnc">PNC Bank</option>
+                                <option value="truist">Truist</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="bankDistrict">Fed District</label>
+                            <select id="bankDistrict" class="form-select">
+                                <option value="">— Aleatorio —</option>
+                                <option value="1">01 — Boston</option>
+                                <option value="2">02 — New York</option>
+                                <option value="3">03 — Philadelphia</option>
+                                <option value="4">04 — Cleveland</option>
+                                <option value="5">05 — Richmond</option>
+                                <option value="6">06 — Atlanta</option>
+                                <option value="7">07 — Chicago</option>
+                                <option value="8">08 — St. Louis</option>
+                                <option value="9">09 — Minneapolis</option>
+                                <option value="10">10 — Kansas City</option>
+                                <option value="11">11 — Dallas</option>
+                                <option value="12">12 — San Francisco</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="bankAcctLength">Longitud cuenta</label>
+                            <select id="bankAcctLength" class="form-select">
+                                <option value="10">10 dígitos</option>
+                                <option value="8">8 dígitos</option>
+                                <option value="9">9 dígitos</option>
+                                <option value="11">11 dígitos</option>
+                                <option value="12">12 dígitos</option>
+                                <option value="13">13 dígitos</option>
+                                <option value="14">14 dígitos</option>
+                                <option value="15">15 dígitos</option>
+                                <option value="16">16 dígitos</option>
+                                <option value="17">17 dígitos</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary btn-large" id="generateBankBtn">
+                            <span class="btn-icon">🏦</span>
+                            Generar Cuentas
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ SURVEY-PROOF PANEL ═══ -->
+            <section class="panel panel-primary tab-panel" id="panelSurvey">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🛡️</span>
+                        <h2>Survey-Proof SSNs</h2>
+                    </div>
+                    <span class="panel-badge">Optimized</span>
+                </div>
+                <div class="panel-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="surveyCount">Cantidad</label>
+                            <div class="input-with-range">
+                                <input type="range" id="surveyCountRange" min="1" max="30" value="5" class="range-input" aria-label="Cantidad de SSNs survey-proof">
+                                <input type="number" id="surveyCount" value="5" min="1" max="50" class="form-input small-input">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="stateSelectSurvey">Estado (opcional)</label>
+                            <select id="stateSelectSurvey" class="form-select">
+                                <option value="">— Todos los estados —</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="minScoreRange">Score mínimo</label>
+                            <div class="input-with-range">
+                                <input type="range" id="minScoreRange" min="0" max="100" value="70" class="range-input">
+                                <span class="range-value" id="minScoreValue">70</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary btn-large" id="generateSurveyBtn">
+                            <span class="btn-icon">🛡️</span>
+                            Generar Survey-Proof
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ RESULTS: SSNs ═══ -->
+            <section class="panel" id="resultsPanel" style="display:none;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">📊</span>
+                        <h2>Resultados SSNs</h2>
+                    </div>
+                    <div class="panel-actions">
+                        <span class="result-count" id="resultCount">0 SSNs</span>
+                        <button class="btn btn-sm" id="copyBtn" title="Copy to clipboard">📋 Copy</button>
+                        <div class="dropdown">
+                            <button class="btn btn-sm" id="exportBtn">💾 Export</button>
+                            <div class="dropdown-menu" id="exportMenu">
+                                <button class="dropdown-item" data-format="json">Export as JSON</button>
+                                <button class="dropdown-item" data-format="csv">Export as CSV</button>
+                                <button class="dropdown-item" data-format="txt">Export as TXT</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="table-wrapper">
+                        <table class="results-table" id="resultsTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>SSN</th>
+                                    <th>Area</th>
+                                    <th>Group</th>
+                                    <th>Serial</th>
+                                    <th>State</th>
+                                    <th>Mode</th>
+                                    <th>DOB</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ RESULTS: IDENTITIES ═══ -->
+            <section class="panel" id="identityResultsPanel" style="display:none;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">👤</span>
+                        <h2>Identidades Generadas</h2>
+                    </div>
+                    <span class="result-count" id="identityResultCount">0 identidades</span>
+                </div>
+                <div class="panel-body">
+                    <div class="table-wrapper">
+                        <table class="results-table" id="identityResultsTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>SSN</th>
+                                    <th>DOB</th>
+                                    <th>Age</th>
+                                    <th>Address</th>
+                                    <th>Phone</th>
+                                    <th>Email</th>
+                                </tr>
+                            </thead>
+                            <tbody id="identityResultsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ RESULTS: ENRICHMENT ═══ -->
+            <section class="panel" id="enrichResultsPanel" style="display:none;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">📊</span>
+                        <h2>Perfiles Enriquecidos</h2>
+                    </div>
+                    <span class="result-count" id="enrichResultCount">0 perfiles</span>
+                </div>
+                <div class="panel-body">
+                    <div class="table-wrapper">
+                        <table class="results-table" id="enrichResultsTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Age</th>
+                                    <th>Education</th>
+                                    <th>Occupation</th>
+                                    <th>Income</th>
+                                    <th>Credit</th>
+                                    <th>State</th>
+                                </tr>
+                            </thead>
+                            <tbody id="enrichResultsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="panel-body" id="enrichDetailPanel" style="border-top:1px solid var(--border-color);padding-top:16px;display:none;">
+                    <h3 style="font-size:14px;font-weight:600;color:var(--accent-gold);margin-bottom:12px;">🔍 Detalles del Perfil</h3>
+                    <div id="enrichDetailContent"></div>
+                </div>
+            </section>
+
+            <!-- ═══ RESULTS: BANK ACCOUNTS ═══ -->
+            <section class="panel" id="bankResultsPanel" style="display:none;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🏦</span>
+                        <h2>Cuentas Bancarias Generadas</h2>
+                    </div>
+                    <span class="result-count" id="bankResultCount">0 cuentas</span>
+                </div>
+                <div class="panel-body">
+                    <div class="table-wrapper">
+                        <table class="results-table" id="bankResultsTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Routing #</th>
+                                    <th>Account #</th>
+                                    <th>Bank</th>
+                                    <th>Fed District</th>
+                                    <th>ABA</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bankResultsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ RESULTS: CC GENERATOR ═══ -->
+            <section class="panel" id="ccResultsPanel" style="display:none;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">💳</span>
+                        <h2>Tarjetas Generadas</h2>
+                    </div>
+                    <span class="result-count" id="ccResultCount">0 tarjetas</span>
+                </div>
+                <div class="panel-body">
+                    <div class="table-wrapper">
+                        <table class="results-table" id="ccResultsTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Card Number</th>
+                                    <th>Issuer</th>
+                                    <th>Bank</th>
+                                    <th>Expiry</th>
+                                    <th>CVV</th>
+                                    <th>Cardholder</th>
+                                    <th>Luhn</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ccResultsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ AI CHAT PANEL ═══ -->
+            <section class="panel panel-primary tab-panel" id="panelChat">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">💬</span>
+                        <h2>AI Profile Assistant — Chat</h2>
+                    </div>
+                    <span class="panel-badge">🤖 NLP + Voice</span>
+                </div>
+                <div class="panel-body" style="padding:0;">
+                    <div class="chat-container">
+                        <!-- Messages -->
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="chat-message bot">
+                                <div class="chat-avatar">🤖</div>
+                                <div class="chat-bubble">
+                                    <p>¡Hola! 👋 Soy tu asistente de perfiles. Puedes pedirme lo que necesites:</p>
+                                    <ul style="margin:8px 0 0 16px;color:var(--text-muted);font-size:13px;">
+                                        <li><strong>"Full profile in California"</strong></li>
+                                        <li><strong>"5 SSNs for Texas"</strong></li>
+                                        <li><strong>"3 Visa credit cards"</strong></li>
+                                        <li><strong>"Create a bank account from Chase"</strong></li>
+                                    </ul>
+                                    <p style="margin-top:8px;font-size:12px;color:var(--text-muted);">
+                                        🎤 También puedes usar el micrófono para hablar
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Presets -->
+                        <div class="chat-presets" id="chatPresets"></div>
+
+                        <!-- Input -->
+                        <div class="chat-input-bar">
+                            <input type="text" class="chat-input" id="chatInput" 
+                                   placeholder="Escribe tu comando en inglés o español..." 
+                                   autocomplete="off">
+                            <button class="btn btn-icon-only chat-voice-btn" id="chatVoiceBtn" 
+                                    title="Voice input" disabled>
+                                🎤
+                            </button>
+                            <button class="btn btn-primary chat-send-btn" id="chatSendBtn">
+                                ➤
+                            </button>
+                            <button class="btn btn-sm chat-clear-btn" id="chatClearBtn" title="Clear chat">
+                                🗑️
+                            </button>
+                        </div>
+                        <div class="chat-status" id="chatStatus"></div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ═══ MASTER GENERATOR PANEL ═══ -->
+            <section class="panel panel-primary tab-panel" id="panelMaster">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🚀</span>
+                        <h2>Master Generator — All-in-One Profile Engine</h2>
+                    </div>
+                    <span class="panel-badge">v2.0 Ultimate</span>
+                </div>
+                <div class="panel-body">
+                    <p style="color:var(--text-muted);font-size:13px;margin-bottom:16px;">
+                        <strong>🚀 MASTER GENERATOR</strong> — Todos los módulos en UN solo panel. 
+                        Configura cada detalle y genera perfiles completos con SSN, CC, Bank, 
+                        Identidad y Enriquecimiento. Todo coherente y validado.
+                    </p>
+                    <div class="master-grid">
+                        <div class="master-col">
+                            <h4 class="master-col-title">📋 Configuración Base</h4>
+                            <div class="form-group">
+                                <label for="masterCount">Cantidad de perfiles</label>
+                                <div class="input-with-range">
+                                    <input type="range" id="masterCountRange" min="1" max="10" value="1" class="range-input" aria-label="Cantidad master">
+                                    <input type="number" id="masterCount" value="1" min="1" max="10" class="form-input small-input">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="masterState">Estado (opcional)</label>
+                                <select id="masterState" class="form-select">
+                                    <option value="">— Aleatorio —</option>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="masterAgeMin">Edad mín</label>
+                                    <input type="number" id="masterAgeMin" value="25" min="18" max="80" class="form-input small-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="masterAgeMax">Edad máx</label>
+                                    <input type="number" id="masterAgeMax" value="55" min="18" max="80" class="form-input small-input">
+                                </div>
+                            </div>
+                            <div class="form-group master-includes">
+                                <label class="master-check">
+                                    <input type="checkbox" id="masterIncludeSsn" checked>
+                                    <span class="checkbox-custom"></span>
+                                    Include SSN
+                                </label>
+                                <label class="master-check">
+                                    <input type="checkbox" id="masterIncludeCc" checked>
+                                    <span class="checkbox-custom"></span>
+                                    Include CC
+                                </label>
+                                <label class="master-check">
+                                    <input type="checkbox" id="masterIncludeBank" checked>
+                                    <span class="checkbox-custom"></span>
+                                    Include Bank
+                                </label>
+                                <label class="master-check">
+                                    <input type="checkbox" id="masterIncludeEnrich" checked>
+                                    <span class="checkbox-custom"></span>
+                                    Include Enrichment
+                                </label>
+                            </div>
+                        </div>
+                        <div class="master-col">
+                            <h4 class="master-col-title">🔢 SSN &amp; 💳 CC</h4>
+                            <div class="form-group">
+                                <label for="masterSsnMode">SSN Mode</label>
+                                <select id="masterSsnMode" class="form-select">
+                                    <option value="randomized">Randomized (post-2011)</option>
+                                    <option value="strict">Strict (pre-2011)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="masterCcIssuer">CC Issuer</label>
+                                <select id="masterCcIssuer" class="form-select">
+                                    <option value="">— Aleatorio —</option>
+                                    <option value="visa">Visa</option>
+                                    <option value="mastercard">Mastercard</option>
+                                    <option value="amex">American Express</option>
+                                    <option value="discover">Discover</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="masterCcBank">CC Bank</label>
+                                <select id="masterCcBank" class="form-select">
+                                    <option value="">— Aleatorio —</option>
+                                    <option value="chase">Chase</option>
+                                    <option value="bofa">Bank of America</option>
+                                    <option value="wells_fargo">Wells Fargo</option>
+                                    <option value="citi">Citibank</option>
+                                    <option value="capital_one">Capital One</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="master-col">
+                            <h4 class="master-col-title">🏦 Bank Account</h4>
+                            <div class="form-group">
+                                <label for="masterBank">Bank Code</label>
+                                <select id="masterBank" class="form-select">
+                                    <option value="">— Aleatorio —</option>
+                                    <option value="chase">Chase</option>
+                                    <option value="bofa">Bank of America</option>
+                                    <option value="wells_fargo">Wells Fargo</option>
+                                    <option value="td_bank">TD Bank</option>
+                                    <option value="capital_one">Capital One</option>
+                                    <option value="citi">Citibank</option>
+                                    <option value="us_bank">U.S. Bank</option>
+                                    <option value="pnc">PNC Bank</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="masterFedDistrict">Fed District</label>
+                                <select id="masterFedDistrict" class="form-select">
+                                    <option value="">— Aleatorio —</option>
+                                    <option value="1">01 — Boston</option>
+                                    <option value="2">02 — New York</option>
+                                    <option value="3">03 — Philadelphia</option>
+                                    <option value="4">04 — Cleveland</option>
+                                    <option value="5">05 — Richmond</option>
+                                    <option value="6">06 — Atlanta</option>
+                                    <option value="7">07 — Chicago</option>
+                                    <option value="8">08 — St. Louis</option>
+                                    <option value="9">09 — Minneapolis</option>
+                                    <option value="10">10 — Kansas City</option>
+                                    <option value="11">11 — Dallas</option>
+                                    <option value="12">12 — San Francisco</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="masterAcctLength">Account Length</label>
+                                <select id="masterAcctLength" class="form-select">
+                                    <option value="10">10 dig</option>
+                                    <option value="8">8 dig</option>
+                                    <option value="9">9 dig</option>
+                                    <option value="11">11 dig</option>
+                                    <option value="12">12 dig</option>
+                                    <option value="13">13 dig</option>
+                                    <option value="14">14 dig</option>
+                                    <option value="15">15 dig</option>
+                                    <option value="16">16 dig</option>
+                                    <option value="17">17 dig</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-actions" style="margin-top:20px;">
+                        <button class="btn btn-primary btn-large" id="generateMasterBtn">
+                            <span class="btn-icon">🚀</span>
+                            Generate MASTER Profile
+                        </button>
+                        <button class="btn btn-secondary" id="clearMasterBtn">
+                            <span class="btn-icon">🗑️</span>
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ MASTER RESULTS ═══ -->
+            <section class="panel" id="masterResultsPanel" style="display:none;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🚀</span>
+                        <h2>Master Profiles Generated</h2>
+                    </div>
+                    <span class="result-count" id="masterResultCount">0 perfiles</span>
+                </div>
+                <div class="panel-body">
+                    <div class="table-wrapper">
+                        <table class="results-table" id="masterResultsTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Age</th>
+                                    <th>SSN</th>
+                                    <th>Occupation</th>
+                                    <th>Income</th>
+                                    <th>CC</th>
+                                    <th>Bank</th>
+                                    <th>Quality</th>
+                                    <th>State</th>
+                                </tr>
+                            </thead>
+                            <tbody id="masterResultsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="panel-body" id="masterDetailPanel" style="border-top:1px solid var(--border-color);padding-top:16px;display:none;">
+                    <h3 style="font-size:14px;font-weight:600;color:var(--accent-gold);margin-bottom:12px;">🚀 Master Profile Detail</h3>
+                    <div id="masterDetailContent"></div>
+                </div>
+            </section>
+
+            <!-- ═══ LIVE MAP PANEL ═══ -->
+            <section class="panel panel-primary tab-panel" id="panelLivemap">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🗺️</span>
+                        <h2>Live Map — Real Location Intelligence</h2>
+                    </div>
+                    <span class="panel-badge">Leaflet + OSM</span>
+                </div>
+                <div class="panel-body">
+                    <p style="color:var(--text-muted);font-size:13px;margin-bottom:12px;">
+                        🌍 <strong>Live Map</strong> — Busca direcciones reales en USA, explora datos demograficos, 
+                        propiedades y genera perfiles completos basados en ubicaciones reales.
+                    </p>
+                    <div class="livemap-search">
+                        <input type="text" id="livemapAddressSearch" 
+                               placeholder="Busca una direccion en USA (ej: 350 Fifth Ave, New York)" 
+                               class="form-input">
+                        <button class="btn btn-primary" id="livemapSearchBtn">🔍 Search</button>
+                    </div>
+                    <div class="livemap-grid">
+                        <div class="livemap-map-col">
+                            <div id="livemapContainer" class="livemap-container"></div>
+                            <div class="livemap-coords">
+                                <span id="livemapCoordDisplay">Click on the map to select a location</span>
+                            </div>
+                        </div>
+                        <div class="livemap-info-col" id="livemapInfoCol">
+                            <div class="livemap-placeholder" id="livemapPlaceholder">
+                                <div class="livemap-placeholder-icon">📍</div>
+                                <h4>Select a Location</h4>
+                                <p>Search an address or click on the map to see demographics, 
+                                   property info, and generate profiles.</p>
+                            </div>
+                            <div id="livemapResults" style="display:none;"></div>
+                        </div>
+                    </div>
+                    <div class="form-actions" style="margin-top:16px;display:none;" id="livemapActions">
+                        <button class="btn btn-primary" id="livemapGenerateBtn">
+                            <span class="btn-icon">🚀</span>
+                            Generate Profile from Location
+                        </button>
+                        <button class="btn btn-secondary" id="livemapClearBtn">
+                            <span class="btn-icon">🗑️</span>
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ LIVE MAP RESULT ═══ -->
+            <section class="panel" id="livemapResultPanel" style="display:none;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">📍</span>
+                        <h2>Location Profile Generated</h2>
+                    </div>
+                </div>
+                <div class="panel-body" id="livemapResultContent"></div>
+            </section>
+            <!-- ═══ ORACLE PANEL ═══ -->
+            <section class="panel panel-primary tab-panel" id="panelOracle">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🔮</span>
+                        <h2>🔮 Identity Oracle — Real People → Synthetic Identity</h2>
+                    </div>
+                    <span class="panel-badge">Real Data Engine</span>
+                </div>
+                <div class="panel-body">
+                    <div class="oracle-tabs">
+                        <button class="oracle-tab active" data-otab="location">📍 From Location</button>
+                        <button class="oracle-tab" data-otab="manual">✏️ Manual Input</button>
+                        <button class="oracle-tab" data-otab="batch">📋 Batch Clone</button>
+                    </div>
+                    
+                    <!-- TAB 1: From Location -->
+                    <div class="oracle-content active" id="oracleLocation">
+                        <p style="color:var(--text-muted);font-size:13px;margin-bottom:12px;">
+                            🔮 Busca una dirección real y el Oracle encontrará los propietarios REALES (registros públicos) 
+                            y generará identidades sintéticas completas que preservan el nombre, DOB y dirección reales.
+                        </p>
+                        <div class="livemap-search">
+                            <input type="text" id="oracleAddressSearch" 
+                                   placeholder="Busca una direccion en USA (ej: 350 Fifth Ave, New York)" 
+                                   class="form-input">
+                            <button class="btn btn-primary" id="oracleSearchBtn">🔍 Search</button>
+                        </div>
+                        <div id="oracleResults"></div>
+                        <div class="oracle-status" id="oracleStatus"></div>
+                    </div>
+                    
+                    <!-- TAB 2: Manual Input -->
+                    <div class="oracle-content" id="oracleManual">
+                        <p style="color:var(--text-muted);font-size:13px;margin-bottom:12px;">
+                            ✏️ Ingresa los datos de una PERSONA REAL y genera su identidad sintética completa 
+                            (SSN + CC + Bank + Enriquecimiento). El nombre, DOB y dirección REAL se preservan.
+                        </p>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="oracleFullName">Full Name *</label>
+                                <input type="text" id="oracleFullName" placeholder="John Michael Smith" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="oracleAddress">Street Address *</label>
+                                <input type="text" id="oracleAddress" placeholder="123 Oak Street" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="oracleCity">City *</label>
+                                <input type="text" id="oracleCity" placeholder="New York" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="oracleState">State Code *</label>
+                                <input type="text" id="oracleState" placeholder="NY" class="form-input" maxlength="2">
+                            </div>
+                            <div class="form-group">
+                                <label for="oracleZip">ZIP Code *</label>
+                                <input type="text" id="oracleZip" placeholder="10001" class="form-input" maxlength="10">
+                            </div>
+                            <div class="form-group">
+                                <label for="oracleDob">DOB (optional)</label>
+                                <input type="text" id="oracleDob" placeholder="YYYY-MM-DD" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="oracleAge">Age (optional)</label>
+                                <input type="number" id="oracleAge" placeholder="35" class="form-input small-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="oraclePhone">Phone (optional)</label>
+                                <input type="text" id="oraclePhone" placeholder="(212) 555-0147" class="form-input">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn-primary btn-large" id="oracleCloneBtn">
+                                <span class="btn-icon">🔮</span>
+                                Clone Identity
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- TAB 3: Batch Clone -->
+                    <div class="oracle-content" id="oracleBatch">
+                        <p style="color:var(--text-muted);font-size:13px;margin-bottom:12px;">
+                            📋 Sube un archivo CSV o pega datos en JSON para clonar múltiples identidades en batch.
+                        </p>
+                        <div class="form-group">
+                            <label>Paste JSON array of person objects:</label>
+                            <textarea id="oracleBatchData" rows="6" class="form-input mono-input" 
+                                      placeholder='[{"full_name": "James Wilson", "address": "123 Oak St", "city": "New York", "state_code": "NY", "zip_code": "10001"}]'></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn-primary" id="oracleBatchBtn">
+                                <span class="btn-icon">📋</span>
+                                Batch Clone
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ ORACLE RESULT ═══ -->
+            <section class="panel" id="oracleResultPanel" style="display:none;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🔮</span>
+                        <h2>Oracle Identity Generated</h2>
+                    </div>
+                    <span class="result-count" id="oracleResultCount">0 clones</span>
+                </div>
+                <div class="panel-body" id="oracleResultContent"></div>
+            </section>
+
+            <!-- ═══ RESULTS: SURVEY ═══ -->
+            <section class="panel" id="surveyResultsPanel" style="display:none;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🛡️</span>
+                        <h2>Survey-Proof SSNs</h2>
+                    </div>
+                    <span class="result-count" id="surveyResultCount">0 SSNs</span>
+                </div>
+                <div class="panel-body">
+                    <div class="table-wrapper">
+                        <table class="results-table" id="surveyResultsTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>SSN</th>
+                                    <th>Area</th>
+                                    <th>Group</th>
+                                    <th>Serial</th>
+                                    <th>State</th>
+                                    <th>Score</th>
+                                    <th>Quality</th>
+                                </tr>
+                            </thead>
+                            <tbody id="surveyResultsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ BOTTOM GRID ═══ -->
+            <div class="bottom-grid">
+                <!-- VALIDATE PANEL -->
+                <section class="panel" id="validatePanel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span class="panel-icon">🔍</span>
+                            <h2>Validate SSN</h2>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="form-group">
+                            <label for="validateInput">Ingresa un SSN (XXX-XX-XXXX o XXXXXXXXX)</label>
+                            <input type="text" id="validateInput" placeholder="Ej: 123-45-6789" class="form-input mono-input" maxlength="11">
+                        </div>
+                        <div id="validateResult" class="validate-result">
+                            <div class="validate-placeholder">Ingresa un SSN y presiona Validar</div>
+                        </div>
+                        <button class="btn btn-primary btn-full" id="validateBtn">
+                            <span class="btn-icon">✅</span>
+                            Validar SSN
+                        </button>
+                    </div>
+                </section>
+
+                <!-- STATES PANEL -->
+                <section class="panel" id="statesPanel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span class="panel-icon">🗺️</span>
+                            <h2>States Browser</h2>
+                        </div>
+                        <span class="panel-badge" id="statesCount">0 estados</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="form-group">
+                            <input type="text" id="stateSearchInput" placeholder="Buscar estado..." class="form-input">
+                        </div>
+                        <div class="states-list" id="statesList">
+                            <div class="loading-spinner"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ═══ FOOTER ═══ -->
+            <footer class="page-footer">
+                <p>🔢 SSN Generator v1.0 — Cumple con las reglas oficiales del Social Security Administration</p>
+                <p class="footer-meta">Sin dependencias externas • 100% Python • Open Source</p>
+            </footer>
+        </div>
+    </main>
+
+    <!-- ═══ TOAST ═══ -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ═══ SCRIPTS ═══ -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/static/us-map-data.js"></script>
+    <script src="/static/script.js"></script>
+</body>
+</html>

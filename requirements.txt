@@ -1,0 +1,14 @@
+# 🔢 SSN Generator - Dependencies
+# Este proyecto es 100% Python puro, sin dependencias externas
+# Solo necesita Python 3.7+
+
+# No external dependencies required.
+# The generator uses only Python standard library:
+# - random
+# - json
+# - os
+# - re
+# - datetime
+# - typing
+# - argparse
+# - sys
